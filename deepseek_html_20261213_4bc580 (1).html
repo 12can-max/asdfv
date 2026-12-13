@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>mc.asdfv.de5.net · 方界初开</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a1c1e'/%3E%3Crect x='3' y='3' width='10' height='10' rx='2' fill='none' stroke='%23d4b483' stroke-width='1.2'/%3E%3Crect x='6' y='6' width='4' height='4' rx='1' fill='%23d4b483'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+        --bg: #0d0e12;
+        --bg-elevated: #1f2227;
+        --bg-card: #1a1d21;
+        --ink: #ded9cf;
+        --ink-dim: #9a9b9f;
+        --ink-faint: #666a70;
+        --gold: #d4b483;
+        --gold-dim: #a8895a;
+        --line: #2a2e34;
+        --radius: 16px;
+
+        --display: "ZCOOL KuaiLe", "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --body: "Quicksand", "LXGW WenKai", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+        --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+
+        /* 苹果式缓动：慢出、快停、微微回弹 */
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    /* ============================================================
+       滚动吸附：整屏翻页
+       ============================================================ */
+    html {
+        scroll-behavior: smooth;
+        scroll-snap-type: y mandatory;
+        overscroll-behavior-y: none;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--body);
+        font-weight: 500;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+    }
+
+    /* ============================================================
+       每一屏
+       ============================================================ */
+    .panel {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: clamp(3rem, 9vh, 6rem) 0;
+        overflow: hidden;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        isolation: isolate;
+    }
+
+    .inner {
+        position: relative;
+        z-index: 2;
+        width: min(1080px, 100%);
+        padding-inline: clamp(1.4rem, 5vw, 3rem);
+        text-align: center;
+    }
+
+    /* ============================================================
+       入场动画
+       ============================================================ */
+    .reveal {
+        opacity: 0;
+        transform: translate3d(0, 40px, 0) scale(0.985);
+        filter: blur(10px);
+        transition:
+            opacity 0.9s var(--ease),
+            transform 1.15s var(--ease),
+            filter 0.9s var(--ease);
+        transition-delay: var(--d, 0s);
+        will-change: opacity, transform, filter;
+    }
+
+    .is-active .reveal {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+    }
+
+    /* 关键：未激活时瞬时复位，不反向播放"渐渐变模糊"
+       —— 滚出视口时元素已在屏幕外，看不到跳变，
+          下次滚回来才会重新播放模糊→清晰的入场 */
+    .panel:not(.is-active) .reveal {
+        transition: none;
+    }
+
+    /* ============================================================
+       通用文字
+       ============================================================ */
+    .kicker {
+        font-weight: 700;
+        font-size: 0.72rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold-dim);
+        margin-bottom: 1.4rem;
+    }
+
+    .headline {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+        line-height: 1.28;
+        letter-spacing: 0.01em;
+        color: #ece6da;
+        margin-bottom: 1.4rem;
+        text-wrap: balance;
+    }
+
+    .headline .accent { color: var(--gold); }
+
+    .lede {
+        color: var(--ink-dim);
+        font-size: clamp(0.9rem, 1.6vw, 1.02rem);
+        line-height: 1.95;
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    /* ============================================================
+       第一屏 · Hero（纯 CSS 像素黄昏 + 视差）
+       ============================================================ */
+    .panel--hero { text-align: center; }
+
+    .hero-sky {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background:
+            radial-gradient(ellipse 62% 34% at 50% 72%, rgba(255, 190, 120, 0.38), transparent 72%),
+            linear-gradient(180deg,
+                #0b0d12 0%,
+                #171a26 18%,
+                #2a2236 36%,
+                #513235 52%,
+                #9a5034 66%,
+                #cf7a42 78%,
+                #d99555 84%,
+                #171310 84.2%,
+                #0b0c10 100%);
+    }
+
+    .hero-sun {
+        position: absolute;
+        left: 50%;
+        top: 71%;
+        width: clamp(72px, 9vw, 112px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        z-index: 1;
+        background: radial-gradient(circle,
+            #fffbe2 0%,
+            #ffd9a4 32%,
+            #f6a95f 62%,
+            rgba(246, 169, 95, 0) 68%);
+        filter: blur(0.5px);
+        transform: translate(-50%, -50%) translate3d(0, calc(var(--prog, 0) * 150px), 0);
+        opacity: calc(1 - var(--prog, 0) * 1.5);
+    }
+
+    .hero-ground {
+        position: absolute;
+        left: -5%;
+        right: -5%;
+        bottom: 0;
+        height: 16%;
+        z-index: 1;
+        background-image:
+            repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0 1.5px, transparent 1.5px 64px),
+            repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0 1.5px, transparent 1.5px 64px);
+        background-size: 64px 64px;
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 25%);
+        transform: translate3d(0, calc(var(--prog, 0) * 30px), 0);
+        pointer-events: none;
+    }
+
+    .panel--hero .inner {
+        padding-bottom: clamp(2rem, 8vh, 5rem);
+    }
+
+    .hero-eyebrow {
+        font-weight: 700;
+        font-size: 0.76rem;
+        letter-spacing: 0.34em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 1.5rem;
+        opacity: 0.94;
+    }
+
+    .panel--hero h1 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(2.4rem, 6.6vw, 4.8rem);
+        line-height: 1.14;
+        letter-spacing: 0.02em;
+        color: #f7f1e6;
+        text-shadow: 0 4px 44px rgba(0, 0, 0, 0.6), 0 0 90px rgba(212, 180, 131, 0.14);
+    }
+
+    .panel--hero h1 .sub {
+        display: block;
+        font-family: var(--mono);
+        font-weight: 500;
+        font-size: clamp(0.78rem, 1.5vw, 1rem);
+        letter-spacing: 0.18em;
+        color: #cfc8b9;
+        margin-top: 1.6rem;
+        text-shadow: none;
+        opacity: 0.82;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 2.6rem;
+        padding: 0.75rem 1.5rem;
+        border: 1px solid rgba(212, 180, 131, 0.32);
+        background: rgba(13, 14, 18, 0.58);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-radius: 999px;
+        font-family: var(--mono);
+        font-size: clamp(0.78rem, 1.4vw, 0.95rem);
+        color: var(--gold);
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+
+    .pill .tag {
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: 0.6rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        border-right: 1px solid var(--line);
+        padding-right: 0.75rem;
+    }
+
+    .scroll-cue {
+        position: absolute;
+        left: 50%;
+        bottom: clamp(1.1rem, 4vh, 2.4rem);
+        transform: translateX(-50%);
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.7rem;
+        font-size: 0.66rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        pointer-events: none;
+    }
+
+    .scroll-cue::after {
+        content: "";
+        width: 1px;
+        height: 40px;
+        background: linear-gradient(180deg, var(--gold-dim), transparent);
+        transform-origin: top;
+        animation: cue 2.4s var(--ease-soft) infinite;
+    }
+
+    @keyframes cue {
+        0%   { transform: scaleY(0); opacity: 0; }
+        35%  { transform: scaleY(1); opacity: 1; }
+        100% { transform: scaleY(1); opacity: 0; }
+    }
+
+    /* ============================================================
+       第二屏 · 关于
+       ============================================================ */
+    .spec-row {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: clamp(1.4rem, 5vw, 3.6rem);
+        margin-top: clamp(2rem, 5vh, 3.2rem);
+        padding-top: clamp(1.6rem, 4vh, 2.4rem);
+        border-top: 1px solid var(--line);
+    }
+
+    .spec {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        min-width: 100px;
+    }
+
+    .spec span {
+        font-size: 0.68rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        font-weight: 700;
+    }
+
+    .spec strong {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+        color: #e8dcc6;
+        letter-spacing: 0.02em;
+    }
+
+    /* ============================================================
+       第三屏 · 特性
+       ============================================================ */
+    .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        margin-top: clamp(1.8rem, 4vh, 2.6rem);
+        text-align: left;
+    }
+
+    .feature {
+        background: var(--bg-card);
+        padding: clamp(1.1rem, 2.2vw, 1.7rem) clamp(1rem, 2vw, 1.5rem);
+        transition: background 0.4s var(--ease-soft);
+    }
+
+    .feature:hover { background: #22262c; }
+
+    .feature .idx {
+        font-family: var(--mono);
+        font-size: 0.66rem;
+        letter-spacing: 0.1em;
+        color: var(--gold-dim);
+        margin-bottom: 0.6rem;
+    }
+
+    .feature h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(0.95rem, 1.5vw, 1.06rem);
+        color: #ece4d4;
+        margin-bottom: 0.4rem;
+        letter-spacing: 0.01em;
+        line-height: 1.4;
+    }
+
+    .feature p {
+        font-size: clamp(0.76rem, 1.1vw, 0.84rem);
+        color: var(--ink-dim);
+        line-height: 1.75;
+    }
+
+    /* ============================================================
+       第四屏 · 连接
+       ============================================================ */
+    .copy-btn {
+        display: block;
+        width: min(520px, 100%);
+        margin: clamp(1.8rem, 4vh, 2.6rem) auto 0;
+        padding: 1.15rem 1.6rem;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: clamp(0.92rem, 2vw, 1.1rem);
+        letter-spacing: 0.04em;
+        color: var(--gold);
+        background: rgba(31, 34, 39, 0.55);
+        border: 1px solid rgba(212, 180, 131, 0.3);
+        border-radius: var(--radius);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        cursor: pointer;
+        word-break: break-all;
+        transition:
+            border-color 0.4s var(--ease-soft),
+            background 0.4s var(--ease-soft),
+            transform 0.4s var(--ease),
+            box-shadow 0.4s var(--ease-soft);
+    }
+
+    .copy-btn:hover {
+        border-color: var(--gold-dim);
+        background: rgba(212, 180, 131, 0.08);
+        transform: translateY(-3px);
+        box-shadow: 0 22px 46px -20px rgba(212, 180, 131, 0.45);
+    }
+
+    .copy-btn:active { transform: translateY(-1px) scale(0.995); }
+
+    .copy-btn .hint {
+        display: block;
+        font-family: var(--body);
+        font-weight: 600;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        color: var(--ink-faint);
+        margin-top: 0.45rem;
+        transition: color 0.3s var(--ease-soft);
+    }
+
+    .copy-btn:hover .hint { color: var(--gold-dim); }
+
+    .copy-btn.copied {
+        border-color: var(--gold);
+        background: rgba(212, 180, 131, 0.12);
+    }
+
+    .copy-btn.copied .hint { color: var(--gold); }
+
+    .guide-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(1rem, 3vw, 2rem);
+        margin-top: clamp(1.6rem, 4vh, 2.4rem);
+        text-align: left;
+    }
+
+    .guide {
+        background: var(--bg-elevated);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: clamp(1.1rem, 2.2vw, 1.6rem);
+    }
+
+    .guide h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 1rem;
+        color: var(--gold);
+        margin-bottom: 0.55rem;
+        letter-spacing: 0.02em;
+    }
+
+    .guide p {
+        font-size: clamp(0.78rem, 1.2vw, 0.86rem);
+        color: var(--ink-dim);
+        line-height: 1.8;
+    }
+
+    .guide code {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--gold);
+        background: var(--bg);
+        padding: 0.1rem 0.42rem;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        word-break: break-all;
+    }
+
+    /* ============================================================
+       第五屏 · 收尾
+       ============================================================ */
+    .end-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        margin-top: clamp(2rem, 5vh, 3rem);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.85rem 1.7rem;
+        border-radius: 999px;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition: transform 0.4s var(--ease), background 0.4s var(--ease-soft),
+                    border-color 0.4s var(--ease-soft), color 0.4s var(--ease-soft);
+    }
+
+    .btn--primary {
+        background: var(--gold);
+        color: #17140f;
+        border: 1px solid var(--gold);
+    }
+
+    .btn--primary:hover {
+        transform: translateY(-3px);
+        background: #e2c79b;
+        border-color: #e2c79b;
+    }
+
+    .btn--ghost {
+        background: transparent;
+        color: var(--ink-dim);
+        border: 1px solid var(--line);
+    }
+
+    .btn--ghost:hover {
+        transform: translateY(-3px);
+        color: var(--ink);
+        border-color: var(--gold-dim);
+    }
+
+    .foot-meta {
+        margin-top: clamp(2.4rem, 6vh, 4rem);
+        padding-top: clamp(1.4rem, 3vh, 2rem);
+        border-top: 1px solid var(--line);
+        font-size: 0.74rem;
+        line-height: 2;
+        color: var(--ink-faint);
+    }
+
+    .foot-meta code {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--gold-dim);
+    }
+
+    /* ============================================================
+       响应式
+       ============================================================ */
+    @media (max-width: 860px) {
+        .features { grid-template-columns: 1fr 1fr; }
+        .guide-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+        /* 小屏上内容可能超过一屏，改用 proximity，避免卡在半屏 */
+        html { scroll-snap-type: y proximity; }
+
+        .panel { padding: clamp(2.4rem, 7vh, 4rem) 0; }
+
+        .features { grid-template-columns: 1fr 1fr; }
+        .feature p { display: none; }
+        .feature h3 { font-size: 0.86rem; }
+
+        .spec-row { gap: 1.2rem 2rem; }
+        .spec { min-width: 80px; }
+
+        .copy-btn { font-size: 0.82rem; padding: 0.95rem 1rem; }
+
+        .scroll-cue { font-size: 0.6rem; }
+        .scroll-cue::after { height: 28px; }
+    }
+
+    @media (max-width: 400px) {
+        .features { grid-template-columns: 1fr; }
+        .feature p { display: block; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; scroll-snap-type: none; }
+        .reveal,
+        .panel:not(.is-active) .reveal {
+            opacity: 1 !important;
+            transform: none !important;
+            filter: none !important;
+            transition: none !important;
+        }
+        .scroll-cue::after { animation: none; }
+        .hero-sun { transform: translate(-50%, -50%) !important; }
+        .hero-ground { transform: none !important; }
+    }
+</style>
+</head>
+<body>
+
+    <!-- ==================== 01 · Hero ==================== -->
+    <section class="panel panel--hero" data-panel>
+        <div class="hero-sky"></div>
+        <div class="hero-sun"></div>
+        <div class="hero-ground"></div>
+
+        <div class="inner">
+            <div class="hero-eyebrow reveal" style="--d:.05s">A new world · just opened</div>
+            <h1 class="reveal" style="--d:.14s">
+                方界初开
+                <span class="sub">mc.asdfv.de5.net</span>
+            </h1>
+            <div class="reveal" style="--d:.26s">
+                <div class="pill">
+                    <span class="tag">IPv6</span>
+                    mc.asdfv.de5.net
+                </div>
+            </div>
+        </div>
+
+        <div class="scroll-cue">向下滚动</div>
+    </section>
+
+    <!-- ==================== 02 · 关于 ==================== -->
+    <section class="panel" data-panel>
+        <div class="inner">
+            <p class="kicker reveal" style="--d:.05s">01 — 关于</p>
+            <h2 class="headline reveal" style="--d:.14s">
+                一个新世界，<br>刚刚落成。
+            </h2>
+            <p class="lede reveal" style="--d:.26s">
+                mc.asdfv.de5.net 是一台刚刚开放的 Minecraft 服务器。<br>
+                世界尚未被踏遍，地图的边角还留着生成时的原始痕迹。
+            </p>
+
+            <div class="spec-row reveal" style="--d:.4s">
+                <div class="spec"><span>网络</span><strong>IPv6 直连</strong></div>
+                <div class="spec"><span>版本</span><strong>Java + 基岩</strong></div>
+                <div class="spec"><span>状态</span><strong>开荒期</strong></div>
+                <div class="spec"><span>风格</span><strong>原版生存</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 03 · 特性 ==================== -->
+    <section class="panel" data-panel>
+        <div class="inner">
+            <p class="kicker reveal" style="--d:.05s">02 — 里有什么</p>
+            <h2 class="headline reveal" style="--d:.14s">
+                不急着定义，<br>但已经有了一些方向。
+            </h2>
+
+            <div class="features">
+                <div class="feature reveal" style="--d:.24s">
+                    <div class="idx">— 01</div>
+                    <h3>原版生存底子</h3>
+                    <p>以原版生存为基底，保留采集、建造、探索的完整节奏。没有过度修改。</p>
+                </div>
+                <div class="feature reveal" style="--d:.30s">
+                    <div class="idx">— 02</div>
+                    <h3>Java × 基岩 双端互通</h3>
+                    <p>两端进入同一个世界。手机、平板、主机和电脑玩家可以一起建造。</p>
+                </div>
+                <div class="feature reveal" style="--d:.36s">
+                    <div class="idx">— 03</div>
+                    <h3>开荒期的小世界</h3>
+                    <p>世界边界尚未被撑开，聚落和基础设施都处于最早阶段。</p>
+                </div>
+                <div class="feature reveal" style="--d:.42s">
+                    <div class="idx">— 04</div>
+                    <h3>轻量玩法扩展</h3>
+                    <p>在生存之外，服务器计划加入一些轻量的玩法模块，不喧宾夺主。</p>
+                </div>
+                <div class="feature reveal" style="--d:.48s">
+                    <div class="idx">— 05</div>
+                    <h3>安静的社区感</h3>
+                    <p>人不多，但每一个在线的人都和你处在同一个起点上。</p>
+                </div>
+                <div class="feature reveal" style="--d:.54s">
+                    <div class="idx">— 06</div>
+                    <h3>持续生长中</h3>
+                    <p>你现在留下的建筑和痕迹，会成为后来者看到的"历史"。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 04 · 连接 ==================== -->
+    <section class="panel" data-panel>
+        <div class="inner">
+            <p class="kicker reveal" style="--d:.05s">03 — 如何抵达</p>
+            <h2 class="headline reveal" style="--d:.14s">
+                连接之前，<br>先确认一件事。
+            </h2>
+            <p class="lede reveal" style="--d:.24s">
+                服务器使用 IPv6 地址，请确认你的网络环境已启用 IPv6。<br>
+                点击下方地址即可复制。
+            </p>
+
+            <div class="reveal" style="--d:.34s">
+                <button class="copy-btn" id="copyAddress" type="button" aria-label="复制服务器地址">
+                    <span class="copy-text">mc.asdfv.de5.net</span>
+                    <span class="hint">点击复制</span>
+                </button>
+            </div>
+
+            <div class="guide-row">
+                <div class="guide reveal" style="--d:.44s">
+                    <h3>Java 版</h3>
+                    <p>在"添加服务器"中，将 <code>mc.asdfv.de5.net</code> 填入服务器地址栏即可。</p>
+                </div>
+                <div class="guide reveal" style="--d:.50s">
+                    <h3>基岩版</h3>
+                    <p>地址同样填写 <code>mc.asdfv.de5.net</code>，端口以公告为准（常见为 <code>19132</code>）。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 05 · 收尾 ==================== -->
+    <section class="panel" data-panel>
+        <div class="inner">
+            <p class="kicker reveal" style="--d:.05s">04 — 出发</p>
+            <h2 class="headline reveal" style="--d:.14s">
+                你走进来的样子，<br>就是这个服务器<span class="accent">最初的样子</span>。
+            </h2>
+            <p class="lede reveal" style="--d:.26s">
+                不必急着追赶什么。先看看地形，砍第一棵树，挖第一个矿洞。<br>
+                你的第一晚，就是这个服务器最初的历史之一。
+            </p>
+
+            <div class="end-actions reveal" style="--d:.38s">
+                <a class="btn btn--primary" href="#" id="copy2">复制服务器地址</a>
+                <a class="btn btn--ghost" href="#top" id="toTop">回到顶部</a>
+            </div>
+
+            <div class="foot-meta reveal" style="--d:.46s">
+                mc.asdfv.de5.net · 一个刚开服的 IPv6 Minecraft 服务器，Java 与基岩版双端互通。<br>
+                主视觉为纯 CSS 绘制的像素黄昏场景，不依赖外部图片。<br>
+                修改 <code>.hero-sky</code> 中的 <code>background</code> 即可替换为自定义背景。
+            </div>
+        </div>
+    </section>
+
+<script>
+(function () {
+    'use strict';
+
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-panel]'));
+
+    /* ---------- 1. 逐屏入场（进入播放 / 离开复位，可反复重播） ---------- */
+    if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                // 进入视口中部区域 → 加 .is-active 播放入场
+                // 离开 → 移除 .is-active，CSS 让它瞬时复位
+                // 再滚回来 → 重新播放模糊→清晰
+                entry.target.classList.toggle('is-active', entry.isIntersecting);
+            });
+        }, {
+            threshold: 0,
+            // 上下各收缩 15%，避免刚露头/刚离开就切换，观感更"整屏"
+            rootMargin: '-15% 0px -15% 0px'
+        });
+
+        panels.forEach(function (p) { io.observe(p); });
+    } else {
+        panels.forEach(function (p) { p.classList.add('is-active'); });
+    }
+
+    /* 首屏立即入场（不等观察器回调） */
+    if (panels[0]) panels[0].classList.add('is-active');
+
+    /* ---------- 2. 滚动进度 → CSS 变量（Hero 视差） ---------- */
+    var ticking = false;
+
+    function updateProgress() {
+        var vh = window.innerHeight;
+
+        for (var i = 0; i < panels.length; i++) {
+            var p = panels[i];
+            var r = p.getBoundingClientRect();
+            var center = r.top + r.height / 2;
+            // 0 = 完全居中；正数 = 已向上滚过
+            var prog = (vh / 2 - center) / (vh + r.height);
+            p.style.setProperty('--prog', prog.toFixed(4));
+        }
+
+        ticking = false;
+    }
+
+    function onScroll() {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(updateProgress);
+        }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateProgress();
+
+    /* ---------- 3. 复制地址 ---------- */
+    var ADDRESS = 'mc.asdfv.de5.net';
+
+    function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).catch(function () {
+                fallbackCopy(text);
+            });
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+    }
+
+    var btn = document.getElementById('copyAddress');
+    if (btn) {
+        var textEl = btn.querySelector('.copy-text');
+        var hintEl = btn.querySelector('.hint');
+        var original = textEl.textContent;
+        var timer = null;
+
+        btn.addEventListener('click', function () {
+            copyText(ADDRESS).then(function () {
+                btn.classList.add('copied');
+                textEl.textContent = '已复制 ✓';
+                hintEl.textContent = '地址已在剪贴板';
+
+                if (timer) clearTimeout(timer);
+                timer = setTimeout(function () {
+                    btn.classList.remove('copied');
+                    textEl.textContent = original;
+                    hintEl.textContent = '点击复制';
+                }, 1800);
+            });
+        });
+    }
+
+    var btn2 = document.getElementById('copy2');
+    if (btn2) {
+        btn2.addEventListener('click', function (e) {
+            e.preventDefault();
+            copyText(ADDRESS).then(function () {
+                var old = btn2.textContent;
+                btn2.textContent = '已复制 ✓';
+                setTimeout(function () { btn2.textContent = old; }, 1600);
+            });
+        });
+    }
+
+    /* ---------- 4. 回到顶部（走逐屏吸附，避免跳着闪） ---------- */
+    var toTop = document.getElementById('toTop');
+    if (toTop) {
+        toTop.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (panels[0]) {
+                panels[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+    }
+
+    /* ---------- 5. 键盘翻屏 ---------- */
+    document.addEventListener('keydown', function (e) {
+        var keys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'];
+        if (keys.indexOf(e.key) === -1) return;
+
+        var current = 0;
+        var min = Infinity;
+
+        for (var i = 0; i < panels.length; i++) {
+            var d = Math.abs(panels[i].getBoundingClientRect().top);
+            if (d < min) { min = d; current = i; }
+        }
+
+        var next = current;
+        if (e.key === 'ArrowDown' || e.key === 'PageDown') next = Math.min(current + 1, panels.length - 1);
+        if (e.key === 'ArrowUp' || e.key === 'PageUp') next = Math.max(current - 1, 0);
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = panels.length - 1;
+
+        if (next !== current) {
+            e.preventDefault();
+            panels[next].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+})();
+</script>
+
+</body>
+</html>
