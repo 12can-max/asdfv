@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>mc.asdfv.de5.net · 方界初开</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23fff'/%3E%3Crect x='3.5' y='3.5' width='9' height='9' rx='2' fill='none' stroke='%236366f1' stroke-width='1.4'/%3E%3Crect x='6.5' y='6.5' width='3' height='3' rx='.8' fill='%23ec4899'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+        --bg: #ffffff;
+        --ink: #14161b;
+        --ink-dim: #5b6068;
+        --ink-faint: #9aa0a8;
+        --line: rgba(0, 0, 0, .08);
+
+        --display: "ZCOOL KuaiLe", "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --body: "LXGW WenKai", "Quicksand", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+        --mono: "Space Grotesk", "JetBrains Mono", ui-monospace, monospace;
+
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+        --c1: #a5b4fc;
+        --c2: #f9a8d4;
+        --c3: #7dd3fc;
+        --c4: #fcd34d;
+
+        /* 表面 / 玻璃拟态变量 */
+        --glass-bg: rgba(255, 255, 255, .36);
+        --glass-bg-soft: rgba(255, 255, 255, .32);
+        --card-bg: rgba(255, 255, 255, .72);
+        --card-bg-soft: rgba(255, 255, 255, .7);
+        --glass-border: rgba(255, 255, 255, .65);
+        --glass-border-soft: rgba(255, 255, 255, .7);
+        --inset-hi: rgba(255, 255, 255, .9);
+        --inset-hi-soft: rgba(255, 255, 255, .92);
+        --idx-bg: rgba(0, 0, 0, .04);
+        --copy-bg: #ffffff;
+        --dot-color: rgba(0, 0, 0, .09);
+        --shadow-tint: rgba(0, 0, 0, .25);
+    }
+
+    /* ============================================================
+       黑色调 / 深色模式
+       ============================================================ */
+    html[data-mode="dark"] {
+        --bg: #0b0d12;
+        --ink: #f1ede5;
+        --ink-dim: #a4a9b3;
+        --ink-faint: #737985;
+        --line: rgba(255, 255, 255, .10);
+
+        --glass-bg: rgba(255, 255, 255, .07);
+        --glass-bg-soft: rgba(255, 255, 255, .08);
+        --card-bg: rgba(255, 255, 255, .055);
+        --card-bg-soft: rgba(255, 255, 255, .05);
+        --glass-border: rgba(255, 255, 255, .16);
+        --glass-border-soft: rgba(255, 255, 255, .16);
+        --inset-hi: rgba(255, 255, 255, .12);
+        --inset-hi-soft: rgba(255, 255, 255, .14);
+        --idx-bg: rgba(255, 255, 255, .07);
+        --copy-bg: #141822;
+        --dot-color: rgba(255, 255, 255, .14);
+        --shadow-tint: rgba(0, 0, 0, .55);
+    }
+
+    body[data-theme="hero"]     { --c1: #a5b4fc; --c2: #f9a8d4; --c3: #7dd3fc; --c4: #fcd34d; }
+    body[data-theme="about"]    { --c1: #86efac; --c2: #7dd3fc; --c3: #a5b4fc; --c4: #fde68a; }
+    body[data-theme="features"] { --c1: #f9a8d4; --c2: #c4b5fd; --c3: #fdba74; --c4: #7dd3fc; }
+    body[data-theme="connect"]  { --c1: #7dd3fc; --c2: #a5b4fc; --c3: #6ee7b7; --c4: #f9a8d4; }
+    body[data-theme="end"]      { --c1: #fdba74; --c2: #f9a8d4; --c3: #c4b5fd; --c4: #fcd34d; }
+
+    html {
+        scroll-behavior: smooth;
+        overscroll-behavior-y: none;
+        overflow-x: clip;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: var(--body);
+        font-weight: 500;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+        position: relative;
+        transition: background-color .55s var(--ease), color .55s var(--ease);
+    }
+
+    /* ============================================================
+       深浅色切换按钮
+       ============================================================ */
+    .theme-toggle {
+        position: fixed;
+        top: clamp(14px, 3vh, 24px);
+        right: clamp(14px, 3vw, 24px);
+        z-index: 50;
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .55rem .95rem;
+        border-radius: 99px;
+        border: 1px solid var(--glass-border-soft);
+        background: var(--glass-bg-soft);
+        backdrop-filter: blur(24px) saturate(180%);
+        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        color: var(--ink);
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: .78rem;
+        letter-spacing: .04em;
+        cursor: pointer;
+        box-shadow:
+            0 10px 26px -18px var(--shadow-tint),
+            inset 0 1px 0 var(--inset-hi-soft);
+        transition:
+            transform .4s var(--ease),
+            background .4s var(--ease-soft),
+            border-color .4s var(--ease-soft),
+            color .4s var(--ease-soft),
+            box-shadow .4s var(--ease-soft);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-toggle:hover {
+        transform: translateY(-2px);
+        box-shadow:
+            0 16px 32px -18px var(--shadow-tint),
+            inset 0 1px 0 var(--inset-hi-soft);
+    }
+
+    .theme-toggle:active { transform: translateY(0) scale(.97); }
+
+    .theme-toggle svg { display: block; flex-shrink: 0; }
+    .theme-toggle .icon-sun { display: none; }
+
+    html[data-mode="dark"] .theme-toggle .icon-moon { display: none; }
+    html[data-mode="dark"] .theme-toggle .icon-sun { display: block; }
+
+    /* ============================================================
+       环境光斑
+       ============================================================ */
+    .ambient {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        opacity: .42;
+        transition: background 1.2s var(--ease), opacity .6s var(--ease);
+        will-change: transform, background;
+        animation: drift 24s ease-in-out infinite;
+    }
+
+    html[data-mode="dark"] .orb { opacity: .34; }
+
+    .orb--1 { width: 56vmax; height: 56vmax; top: -18vmax; left: -14vmax; background: var(--c1); animation-delay: 0s; }
+    .orb--2 { width: 48vmax; height: 48vmax; bottom: -16vmax; right: -12vmax; background: var(--c2); animation-delay: -6s; }
+    .orb--3 { width: 34vmax; height: 34vmax; top: 22%; right: 6%; background: var(--c3); animation-delay: -12s; }
+    .orb--4 { width: 38vmax; height: 38vmax; bottom: 8%; left: 4%; background: var(--c4); animation-delay: -18s; }
+
+    @keyframes drift {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33%      { transform: translate(4%, -3%) scale(1.07); }
+        66%      { transform: translate(-3%, 4%) scale(.95); }
+    }
+
+    main { position: relative; z-index: 1; }
+
+    /* ============================================================
+       Stage = 高滚动区 + 内部 sticky 视口
+       ============================================================ */
+    .stage { position: relative; }
+
+    .stage--hero     { height: 180vh; }
+    .stage--about    { height: 220vh; }
+    .stage--features { height: 280vh; }
+    .stage--connect  { height: 200vh; }
+    .stage--end      { height: 200vh; }
+
+    .sticky {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100svh;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        isolation: isolate;
+    }
+
+    .content {
+        position: relative;
+        z-index: 2;
+        width: min(1080px, 100%);
+        padding-inline: clamp(1.4rem, 5vw, 3rem);
+        text-align: center;
+    }
+
+    /* ============================================================
+       通用文字
+       ============================================================ */
+    .kicker {
+        font-family: var(--mono);
+        font-weight: 600;
+        font-size: .72rem;
+        letter-spacing: .24em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 1.1rem;
+    }
+
+    .headline {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(1.7rem, 4.2vw, 3.2rem);
+        line-height: 1.28;
+        letter-spacing: .01em;
+        color: var(--ink);
+        margin-bottom: 1.1rem;
+        text-wrap: balance;
+    }
+
+    .headline .grad {
+        background: linear-gradient(110deg, #6366f1, #ec4899 50%, #f59e0b);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    html[data-mode="dark"] .headline .grad {
+        background: linear-gradient(110deg, #818cf8, #f472b6 50%, #fbbf24);
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    .lede {
+        color: var(--ink-dim);
+        font-size: clamp(.88rem, 1.5vw, 1rem);
+        line-height: 1.95;
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    /* ============================================================
+       Stage 1 · Hero
+       ============================================================ */
+    .panel--hero .dotgrid {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+        background-size: 26px 26px;
+        -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 10%, transparent 78%);
+        mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 10%, transparent 78%);
+        opacity: calc(1 - var(--p, 0) * 0.7);
+    }
+
+    .panel--hero .cubes {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .cube {
+        position: absolute;
+        border-radius: 14px;
+        filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .12));
+        animation: floaty 10s var(--ease-soft) infinite;
+        will-change: transform;
+    }
+
+    .cube--1 { width: 64px; height: 64px; top: 16%; left: 10%; background: linear-gradient(145deg, #c4b5fd, #8b5cf6); animation-delay: 0s; }
+    .cube--2 { width: 46px; height: 46px; top: 22%; right: 12%; background: linear-gradient(145deg, #93c5fd, #3b82f6); animation-delay: -2.5s; }
+    .cube--3 { width: 38px; height: 38px; bottom: 24%; left: 15%; background: linear-gradient(145deg, #fdba74, #f97316); animation-delay: -5s; }
+    .cube--4 { width: 54px; height: 54px; bottom: 28%; right: 15%; background: linear-gradient(145deg, #86efac, #22c55e); animation-delay: -7.5s; }
+
+    @keyframes floaty {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50%      { transform: translateY(-22px) rotate(8deg); }
+    }
+
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        font-family: var(--mono);
+        font-size: .72rem;
+        font-weight: 600;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 1.4rem;
+    }
+
+    html[data-mode="dark"] .eyebrow { color: #9aa0a8; }
+
+    .eyebrow .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, .16);
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 4px rgba(34, 197, 94, .16); }
+        50%      { box-shadow: 0 0 0 9px rgba(34, 197, 94, .05); }
+    }
+
+    .hero-title {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(3.2rem, 10vw, 7rem);
+        line-height: 1.05;
+        letter-spacing: .01em;
+        background: linear-gradient(110deg, #4f46e5 0%, #ec4899 35%, #f59e0b 65%, #10b981 100%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: hueshift 9s linear infinite;
+    }
+
+    html[data-mode="dark"] .hero-title {
+        background: linear-gradient(110deg, #818cf8 0%, #f472b6 35%, #fbbf24 65%, #34d399 100%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    @keyframes hueshift { to { background-position: 220% 0; } }
+
+    .hero-addr {
+        font-family: var(--mono);
+        font-size: clamp(.9rem, 2vw, 1.18rem);
+        font-weight: 500;
+        color: #4b5563;
+        letter-spacing: .06em;
+        margin-top: 1.2rem;
+    }
+
+    html[data-mode="dark"] .hero-addr { color: #cbd5e1; }
+
+    .hero-tags {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: .6rem;
+        margin-top: 2.2rem;
+    }
+
+    .tag {
+        padding: .5rem 1.05rem;
+        border-radius: 99px;
+        border: 1px solid var(--glass-border-soft);
+        background: var(--glass-bg-soft);
+        backdrop-filter: blur(26px) saturate(180%);
+        -webkit-backdrop-filter: blur(26px) saturate(180%);
+        font-size: .78rem;
+        font-weight: 600;
+        color: #4b5563;
+        box-shadow:
+            0 8px 20px -14px var(--shadow-tint),
+            inset 0 1px 0 var(--inset-hi-soft);
+        transition: background .4s var(--ease-soft), border-color .4s var(--ease-soft),
+                    color .4s var(--ease-soft), box-shadow .4s var(--ease-soft);
+    }
+
+    .tag:nth-child(1) { color: #4f46e5; border-color: rgba(79, 70, 229, .35); }
+    .tag:nth-child(2) { color: #db2777; border-color: rgba(219, 39, 119, .35); }
+    .tag:nth-child(3) { color: #d97706; border-color: rgba(217, 119, 6, .35); }
+
+    html[data-mode="dark"] .tag { color: #cbd5e1; }
+    html[data-mode="dark"] .tag:nth-child(1) { color: #a5b4fc; border-color: rgba(165, 180, 252, .35); }
+    html[data-mode="dark"] .tag:nth-child(2) { color: #f9a8d4; border-color: rgba(249, 168, 212, .35); }
+    html[data-mode="dark"] .tag:nth-child(3) { color: #fcd34d; border-color: rgba(252, 211, 77, .35); }
+
+    .scroll-cue {
+        position: absolute;
+        left: 50%;
+        bottom: clamp(1rem, 4vh, 2.2rem);
+        transform: translateX(-50%);
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .6rem;
+        font-family: var(--mono);
+        font-size: .62rem;
+        letter-spacing: .3em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        pointer-events: none;
+        opacity: clamp(0, calc(1 - var(--p, 0) * 2), 1);
+    }
+
+    .scroll-cue::after {
+        content: "";
+        width: 1px;
+        height: 36px;
+        background: linear-gradient(180deg, #6366f1, transparent);
+        transform-origin: top;
+        animation: cue 2.2s var(--ease-soft) infinite;
+    }
+
+    @keyframes cue {
+        0%   { transform: scaleY(0); opacity: 0; }
+        35%  { transform: scaleY(1); opacity: 1; }
+        100% { transform: scaleY(1); opacity: 0; }
+    }
+
+    /* Stage 1 滚动驱动动画 */
+    .panel--hero .eyebrow {
+        opacity: clamp(0, calc(1 - var(--p) * 2.2), 1);
+        transform: translateY(calc(var(--p) * -20vh));
+    }
+
+    .panel--hero .hero-title {
+        opacity: clamp(0, calc(1 - var(--p) * 1.9), 1);
+        transform: translateY(calc(var(--p) * -50vh)) scale(calc(1 - var(--p) * 0.15));
+    }
+
+    .panel--hero .hero-addr {
+        opacity: clamp(0, calc(1 - var(--p) * 1.7), 1);
+        transform: translateY(calc(var(--p) * -35vh));
+    }
+
+    .panel--hero .hero-tags {
+        opacity: clamp(0, calc(1 - var(--p) * 1.5), 1);
+        transform: translateY(calc(var(--p) * -25vh));
+    }
+
+    .panel--hero .cube {
+        opacity: clamp(0, calc(1 - var(--p) * 1.3), 1);
+    }
+
+    /* ============================================================
+       Stage 2 · 关于
+       ============================================================ */
+    .panel--about .kicker {
+        --in: clamp(0, calc(var(--p) * 3), 1);
+        --out: clamp(0, calc((var(--p) - 0.76) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc((1 - var(--in)) * 30px - var(--out) * 40px));
+    }
+
+    .panel--about .headline {
+        --in: clamp(0, calc((var(--p) - 0.05) * 4), 1);
+        --out: clamp(0, calc((var(--p) - 0.76) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc((1 - var(--in)) * 40px - var(--out) * 50px));
+    }
+
+    .panel--about .lede {
+        --in: clamp(0, calc((var(--p) - 0.10) * 4), 1);
+        --out: clamp(0, calc((var(--p) - 0.76) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc((1 - var(--in)) * 40px - var(--out) * 40px));
+    }
+
+    .specs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-top: clamp(1.6rem, 4vh, 2.6rem);
+        max-width: 720px;
+        margin-inline: auto;
+    }
+
+    .spec {
+        --in: clamp(0, calc((var(--p) - var(--s)) * 5), 1);
+        --out: clamp(0, calc((var(--p) - 0.76) * 5), 1);
+        position: relative;
+        background: var(--glass-bg);
+        backdrop-filter: blur(26px) saturate(180%);
+        -webkit-backdrop-filter: blur(26px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1.2rem 1.5rem;
+        text-align: left;
+        box-shadow:
+            0 14px 34px -22px var(--shadow-tint),
+            inset 0 1px 0 var(--inset-hi);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform:
+            translateY(calc((1 - var(--in)) * 80px - var(--out) * 70px))
+            scale(calc(0.94 + var(--in) * 0.06 - var(--out) * 0.08));
+        transition: background .45s var(--ease-soft), border-color .45s var(--ease-soft),
+                    box-shadow .45s var(--ease-soft);
+    }
+
+    .spec:nth-child(1) { --s: 0.18; --k: #6366f1; }
+    .spec:nth-child(2) { --s: 0.28; --k: #ec4899; }
+    .spec:nth-child(3) { --s: 0.38; --k: #f59e0b; }
+    .spec:nth-child(4) { --s: 0.48; --k: #10b981; }
+
+    .spec::before {
+        content: "";
+        display: block;
+        width: 26px;
+        height: 4px;
+        border-radius: 99px;
+        background: var(--k);
+        margin-bottom: .7rem;
+    }
+
+    .spec b {
+        display: block;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 1.12rem;
+        color: var(--ink);
+        letter-spacing: .01em;
+    }
+
+    .spec span {
+        display: block;
+        margin-top: .15rem;
+        font-size: .68rem;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        font-weight: 600;
+    }
+
+    /* ============================================================
+       Stage 3 · 特性
+       ============================================================ */
+    .panel--features .kicker {
+        --in: clamp(0, calc(var(--p) * 4), 1);
+        --out: clamp(0, calc((var(--p) - 0.80) * 5.5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc(- var(--out) * 30px));
+    }
+
+    .panel--features .headline {
+        --in: clamp(0, calc((var(--p) - 0.02) * 4), 1);
+        --out: clamp(0, calc((var(--p) - 0.80) * 5.5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc((1 - var(--in)) * 30px - var(--out) * 40px));
+    }
+
+    .features {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: .9rem;
+        margin-top: clamp(1.6rem, 4vh, 2.4rem);
+        text-align: left;
+    }
+
+    .feature {
+        --in: clamp(0, calc((var(--p) - var(--s)) * 5), 1);
+        --out: clamp(0, calc((var(--p) - 0.80) * 5.5), 1);
+        position: relative;
+        background: var(--card-bg);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.2rem 1.2rem 1.4rem;
+        overflow: hidden;
+        box-shadow: 0 14px 34px -24px var(--shadow-tint);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform:
+            translateY(calc((1 - var(--in)) * 70px - var(--out) * 60px))
+            rotate(calc((1 - var(--in)) * 4deg))
+            scale(calc(0.92 + var(--in) * 0.08 - var(--out) * 0.08));
+        transition: background .45s var(--ease-soft), border-color .45s var(--ease-soft),
+                    box-shadow .45s var(--ease-soft);
+    }
+
+    .feature:nth-child(1) { --s: 0.16; --k: #6366f1; }
+    .feature:nth-child(2) { --s: 0.24; --k: #ec4899; }
+    .feature:nth-child(3) { --s: 0.32; --k: #f59e0b; }
+    .feature:nth-child(4) { --s: 0.40; --k: #10b981; }
+    .feature:nth-child(5) { --s: 0.48; --k: #0ea5e9; }
+    .feature:nth-child(6) { --s: 0.56; --k: #8b5cf6; }
+
+    .feature .idx {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        background: var(--idx-bg);
+        color: var(--k);
+        font-family: var(--mono);
+        font-size: .68rem;
+        font-weight: 700;
+        margin-bottom: .7rem;
+        transition: background .4s var(--ease-soft);
+    }
+
+    .feature h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(.92rem, 1.4vw, 1.04rem);
+        color: var(--ink);
+        margin-bottom: .35rem;
+        letter-spacing: .01em;
+        line-height: 1.4;
+    }
+
+    .feature p {
+        font-size: clamp(.74rem, 1vw, .82rem);
+        color: var(--ink-dim);
+        line-height: 1.7;
+    }
+
+    /* ============================================================
+       Stage 4 · 连接
+       ============================================================ */
+    .panel--connect .kicker {
+        --in: clamp(0, calc(var(--p) * 4), 1);
+        --out: clamp(0, calc((var(--p) - 0.78) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc(- var(--out) * 30px));
+    }
+
+    .panel--connect .headline {
+        --in: clamp(0, calc((var(--p) - 0.02) * 4), 1);
+        --out: clamp(0, calc((var(--p) - 0.78) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc((1 - var(--in)) * 30px - var(--out) * 40px));
+    }
+
+    .panel--connect .lede {
+        --in: clamp(0, calc((var(--p) - 0.06) * 4), 1);
+        --out: clamp(0, calc((var(--p) - 0.78) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateY(calc((1 - var(--in)) * 30px - var(--out) * 30px));
+    }
+
+    .copy-btn {
+        --in: clamp(0, calc((var(--p) - 0.14) * 5), 1);
+        --out: clamp(0, calc((var(--p) - 0.78) * 5), 1);
+        display: block;
+        width: min(520px, 100%);
+        margin: clamp(1.6rem, 4vh, 2.4rem) auto 0;
+        padding: 1.1rem 1.5rem;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: clamp(.92rem, 2vw, 1.1rem);
+        font-weight: 600;
+        letter-spacing: .04em;
+        color: var(--ink);
+        word-break: break-all;
+        cursor: pointer;
+        border-radius: 18px;
+        border: 2px solid transparent;
+        background:
+            linear-gradient(var(--copy-bg), var(--copy-bg)) padding-box,
+            linear-gradient(120deg, #6366f1, #ec4899, #f59e0b, #10b981) border-box;
+        box-shadow: 0 18px 44px -26px rgba(99, 102, 241, .7);
+        transition: box-shadow .45s var(--ease-soft), color .4s var(--ease-soft);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform:
+            translateY(calc((1 - var(--in)) * 60px - var(--out) * 50px))
+            scale(calc(0.9 + var(--in) * 0.1 - var(--out) * 0.08));
+    }
+
+    .copy-btn:hover {
+        box-shadow: 0 28px 56px -26px rgba(236, 72, 153, .6);
+    }
+
+    .copy-btn .hint {
+        display: block;
+        font-family: var(--body);
+        font-weight: 600;
+        font-size: .7rem;
+        letter-spacing: .08em;
+        color: var(--ink-faint);
+        margin-top: .45rem;
+        transition: color .3s var(--ease-soft);
+    }
+
+    .copy-btn:hover .hint { color: #6366f1; }
+
+    html[data-mode="dark"] .copy-btn:hover .hint { color: #818cf8; }
+
+    .copy-btn.copied { box-shadow: 0 22px 50px -24px rgba(16, 185, 129, .7); }
+    .copy-btn.copied .hint { color: #10b981; }
+
+    .guide-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(1rem, 3vw, 1.4rem);
+        margin-top: clamp(1.4rem, 3vh, 2rem);
+        text-align: left;
+        max-width: 720px;
+        margin-inline: auto;
+    }
+
+    .guide {
+        background: var(--card-bg-soft);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: clamp(1rem, 2vw, 1.4rem);
+        box-shadow: 0 14px 34px -24px var(--shadow-tint);
+        transition: background .45s var(--ease-soft), border-color .45s var(--ease-soft),
+                    box-shadow .45s var(--ease-soft);
+    }
+
+    .guide:nth-child(1) {
+        --s: 0.30;
+        --in: clamp(0, calc((var(--p) - var(--s)) * 5), 1);
+        --out: clamp(0, calc((var(--p) - 0.78) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateX(calc((1 - var(--in)) * -60px - var(--out) * 60px));
+    }
+
+    .guide:nth-child(2) {
+        --s: 0.38;
+        --in: clamp(0, calc((var(--p) - var(--s)) * 5), 1);
+        --out: clamp(0, calc((var(--p) - 0.78) * 5), 1);
+        opacity: calc(var(--in) * (1 - var(--out)));
+        transform: translateX(calc((1 - var(--in)) * 60px + var(--out) * 60px));
+    }
+
+    .guide h3 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 1rem;
+        color: #4f46e5;
+        margin-bottom: .5rem;
+        letter-spacing: .02em;
+    }
+
+    .guide:nth-child(2) h3 { color: #db2777; }
+
+    html[data-mode="dark"] .guide h3 { color: #a5b4fc; }
+    html[data-mode="dark"] .guide:nth-child(2) h3 { color: #f9a8d4; }
+
+    .guide p {
+        font-size: clamp(.78rem, 1.2vw, .86rem);
+        color: var(--ink-dim);
+        line-height: 1.8;
+    }
+
+    .guide code {
+        font-family: var(--mono);
+        font-size: .78rem;
+        color: #4f46e5;
+        background: rgba(99, 102, 241, .08);
+        padding: .1rem .42rem;
+        border-radius: 6px;
+        word-break: break-all;
+    }
+
+    .guide:nth-child(2) code {
+        color: #db2777;
+        background: rgba(219, 39, 119, .08);
+    }
+
+    html[data-mode="dark"] .guide code {
+        color: #a5b4fc;
+        background: rgba(129, 140, 248, .16);
+    }
+
+    html[data-mode="dark"] .guide:nth-child(2) code {
+        color: #f9a8d4;
+        background: rgba(244, 114, 182, .16);
+    }
+
+    /* ============================================================
+       Stage 5 · 收尾
+       ============================================================ */
+    .panel--end .kicker {
+        --in: clamp(0, calc(var(--p) * 4), 1);
+        opacity: var(--in);
+    }
+
+    .panel--end .headline {
+        --in: clamp(0, calc((var(--p) - 0.02) * 4), 1);
+        opacity: var(--in);
+        transform: translateY(calc((1 - var(--in)) * 30px));
+    }
+
+    .panel--end .lede {
+        --in: clamp(0, calc((var(--p) - 0.06) * 4), 1);
+        opacity: var(--in);
+        transform: translateY(calc((1 - var(--in)) * 30px));
+    }
+
+    .end-actions {
+        --in: clamp(0, calc((var(--p) - 0.14) * 5), 1);
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: .9rem;
+        margin-top: clamp(1.8rem, 4vh, 2.6rem);
+        opacity: var(--in);
+        transform: translateY(calc((1 - var(--in)) * 40px));
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: .6rem;
+        padding: .9rem 1.8rem;
+        border-radius: 99px;
+        font-family: var(--body);
+        font-weight: 700;
+        font-size: .85rem;
+        letter-spacing: .04em;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: transform .45s var(--ease), box-shadow .45s var(--ease-soft),
+                    background .4s var(--ease-soft), color .4s var(--ease-soft),
+                    border-color .4s var(--ease-soft);
+    }
+
+    .btn--primary {
+        background: linear-gradient(120deg, #6366f1, #ec4899);
+        color: #fff;
+        box-shadow: 0 18px 44px -20px rgba(236, 72, 153, .7);
+    }
+
+    .btn--primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 28px 56px -22px rgba(236, 72, 153, .8);
+    }
+
+    .btn--ghost {
+        background: var(--card-bg-soft);
+        color: var(--ink-dim);
+        border-color: var(--line);
+        box-shadow: 0 10px 26px -20px var(--shadow-tint);
+    }
+
+    .btn--ghost:hover {
+        transform: translateY(-3px);
+        color: var(--ink);
+        border-color: rgba(0, 0, 0, .18);
+    }
+
+    html[data-mode="dark"] .btn--ghost:hover {
+        border-color: rgba(255, 255, 255, .24);
+    }
+
+    .foot-meta {
+        --in: clamp(0, calc((var(--p) - 0.28) * 4), 1);
+        margin-top: clamp(2rem, 5vh, 3.2rem);
+        padding-top: clamp(1.2rem, 3vh, 1.8rem);
+        border-top: 1px solid var(--line);
+        font-size: .74rem;
+        line-height: 2;
+        color: var(--ink-faint);
+        opacity: var(--in);
+    }
+
+    .foot-meta code {
+        font-family: var(--mono);
+        font-size: .72rem;
+        color: #6366f1;
+    }
+
+    html[data-mode="dark"] .foot-meta code { color: #a5b4fc; }
+
+    /* ============================================================
+       响应式
+       ============================================================ */
+    @media (max-width: 900px) {
+        .features { grid-template-columns: 1fr 1fr; }
+        .guide-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+        .stage--hero     { height: 160vh; }
+        .stage--about    { height: 200vh; }
+        .stage--features { height: 240vh; }
+        .stage--connect  { height: 180vh; }
+        .stage--end      { height: 180vh; }
+
+        .cubes { display: none; }
+
+        .specs { grid-template-columns: 1fr 1fr; }
+        .features { grid-template-columns: 1fr 1fr; }
+        .feature p { display: none; }
+        .feature h3 { font-size: .84rem; }
+
+        .copy-btn { font-size: .82rem; padding: .95rem 1rem; }
+        .scroll-cue { font-size: .58rem; }
+        .scroll-cue::after { height: 26px; }
+
+        .theme-toggle {
+            padding: .45rem .78rem;
+            font-size: .72rem;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .features { grid-template-columns: 1fr; }
+        .feature p { display: block; }
+        .specs { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .orb, .cube, .scroll-cue::after, .eyebrow .dot, .hero-title { animation: none !important; }
+        * {
+            opacity: 1 !important;
+            transform: none !important;
+            filter: none !important;
+        }
+    }
+</style>
+</head>
+<body data-theme="hero">
+
+    <!-- ==================== 深浅色切换按钮 ==================== -->
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色调">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <span class="theme-label">深色</span>
+    </button>
+
+    <div class="ambient" aria-hidden="true">
+        <span class="orb orb--1"></span>
+        <span class="orb orb--2"></span>
+        <span class="orb orb--3"></span>
+        <span class="orb orb--4"></span>
+    </div>
+
+    <main>
+
+        <!-- 01 · Hero -->
+        <section class="stage stage--hero panel--hero" data-stage data-theme="hero">
+            <div class="sticky">
+                <div class="dotgrid" aria-hidden="true"></div>
+                <div class="cubes" aria-hidden="true">
+                    <span class="cube cube--1"></span>
+                    <span class="cube cube--2"></span>
+                    <span class="cube cube--3"></span>
+                    <span class="cube cube--4"></span>
+                </div>
+
+                <div class="content">
+                    <p class="eyebrow">
+                        <span class="dot"></span> A NEW WORLD · JUST OPENED
+                    </p>
+                    <h1>
+                        <span class="hero-title">方界初开</span>
+                    </h1>
+                    <p class="hero-addr">mc.asdfv.de5.net</p>
+                    <div class="hero-tags">
+                        <span class="tag">IPv6 直连</span>
+                        <span class="tag">Java × 基岩</span>
+                        <span class="tag">开荒期</span>
+                    </div>
+                </div>
+
+                <div class="scroll-cue">SCROLL</div>
+            </div>
+        </section>
+
+        <!-- 02 · 关于 -->
+        <section class="stage stage--about panel--about" data-stage data-theme="about">
+            <div class="sticky">
+                <div class="content">
+                    <p class="kicker">01 — 关于</p>
+                    <h2 class="headline">
+                        一个新世界，<span class="grad">刚刚落成</span>。
+                    </h2>
+                    <p class="lede">
+                        mc.asdfv.de5.net 是一台刚刚开放的 Minecraft 服务器。<br>
+                        世界尚未被踏遍，地图的边角还留着生成时的原始痕迹。
+                    </p>
+
+                    <div class="specs">
+                        <div class="spec">
+                            <b>IPv6 直连</b><span>No NAT</span>
+                        </div>
+                        <div class="spec">
+                            <b>双端互通</b><span>Java × Bedrock</span>
+                        </div>
+                        <div class="spec">
+                            <b>开荒阶段</b><span>Fresh Start</span>
+                        </div>
+                        <div class="spec">
+                            <b>原版生存</b><span>Vanilla</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 03 · 特性 -->
+        <section class="stage stage--features panel--features" data-stage data-theme="features">
+            <div class="sticky">
+                <div class="content">
+                    <p class="kicker">02 — 里有什么</p>
+                    <h2 class="headline">
+                        不急着定义，<br>但已经有了一些<span class="grad">方向</span>。
+                    </h2>
+
+                    <div class="features">
+                        <article class="feature">
+                            <div class="idx">01</div>
+                            <h3>原版生存底子</h3>
+                            <p>以原版生存为基底，保留采集、建造、探索的完整节奏。没有过度修改。</p>
+                        </article>
+                        <article class="feature">
+                            <div class="idx">02</div>
+                            <h3>Java × 基岩 双端互通</h3>
+                            <p>两端进入同一个世界。手机、平板、主机和电脑玩家可以一起建造。</p>
+                        </article>
+                        <article class="feature">
+                            <div class="idx">03</div>
+                            <h3>开荒期的小世界</h3>
+                            <p>世界边界尚未被撑开，聚落和基础设施都处于最早阶段。</p>
+                        </article>
+                        <article class="feature">
+                            <div class="idx">04</div>
+                            <h3>轻量玩法扩展</h3>
+                            <p>在生存之外，服务器计划加入一些轻量的玩法模块，不喧宾夺主。</p>
+                        </article>
+                        <article class="feature">
+                            <div class="idx">05</div>
+                            <h3>安静的社区感</h3>
+                            <p>人不多，但每一个在线的人都和你处在同一个起点上。</p>
+                        </article>
+                        <article class="feature">
+                            <div class="idx">06</div>
+                            <h3>持续生长中</h3>
+                            <p>你现在留下的建筑和痕迹，会成为后来者看到的"历史"。</p>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 04 · 连接 -->
+        <section class="stage stage--connect panel--connect" data-stage data-theme="connect">
+            <div class="sticky">
+                <div class="content">
+                    <p class="kicker">03 — 如何抵达</p>
+                    <h2 class="headline">
+                        连接之前，<br>先确认<span class="grad">一件事</span>。
+                    </h2>
+                    <p class="lede">
+                        服务器使用 IPv6 地址，请确认你的网络环境已启用 IPv6。<br>
+                        点击下方地址即可复制。
+                    </p>
+
+                    <button class="copy-btn" id="copyAddress" type="button" aria-label="复制服务器地址">
+                        <span class="copy-text">mc.asdfv.de5.net</span>
+                        <span class="hint">点击复制</span>
+                    </button>
+
+                    <div class="guide-row">
+                        <div class="guide">
+                            <h3>Java 版</h3>
+                            <p>在"添加服务器"中，将 <code>mc.asdfv.de5.net</code> 填入服务器地址栏即可。</p>
+                        </div>
+                        <div class="guide">
+                            <h3>基岩版</h3>
+                            <p>地址同样填写 <code>mc.asdfv.de5.net</code>，端口以公告为准（常见为 <code>19132</code>）。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 05 · 收尾 -->
+        <section class="stage stage--end panel--end" data-stage data-theme="end">
+            <div class="sticky">
+                <div class="content">
+                    <p class="kicker">04 — 出发</p>
+                    <h2 class="headline">
+                        你走进来的样子，<br>就是这个服务器<span class="grad">最初的样子</span>。
+                    </h2>
+                    <p class="lede">
+                        不必急着追赶什么。先看看地形，砍第一棵树，挖第一个矿洞。<br>
+                        你的第一晚，就是这个服务器最初的历史之一。
+                    </p>
+
+                    <div class="end-actions">
+                        <a class="btn btn--primary" href="#" id="copy2">复制服务器地址</a>
+                        <a class="btn btn--ghost" href="#" id="toTop">回到顶部</a>
+                    </div>
+
+                    <div class="foot-meta">
+                        mc.asdfv.de5.net · 一个刚开服的 IPv6 Minecraft 服务器，Java 与基岩版双端互通。<br>
+                        主视觉为纯 CSS 绘制的彩色光斑与漂浮方块，不依赖外部图片。<br>
+                        修改 <code>.orb</code> 中的 <code>background</code> 即可替换环境光颜色。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ---------- 0. 深浅色切换 ---------- */
+    var root = document.documentElement;
+    var toggleBtn = document.getElementById('themeToggle');
+    var labelEl = toggleBtn ? toggleBtn.querySelector('.theme-label') : null;
+
+    function setMode(dark) {
+        if (dark) {
+            root.dataset.mode = 'dark';
+            if (labelEl) labelEl.textContent = '浅色';
+        } else {
+            delete root.dataset.mode;
+            if (labelEl) labelEl.textContent = '深色';
+        }
+        try {
+            localStorage.setItem('mc-theme-mode', dark ? 'dark' : 'light');
+        } catch (e) {}
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem('mc-theme-mode'); } catch (e) {}
+    if (saved === 'dark') setMode(true);
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            setMode(root.dataset.mode !== 'dark');
+        });
+    }
+
+    /* ---------- 1. 滚动进度 ---------- */
+    var stages = Array.prototype.slice.call(document.querySelectorAll('[data-stage]'));
+    var ticking = false;
+
+    function update() {
+        var vh = window.innerHeight;
+        var best = null;
+        var bestD = Infinity;
+
+        for (var i = 0; i < stages.length; i++) {
+            var stage = stages[i];
+            var rect = stage.getBoundingClientRect();
+            var total = stage.offsetHeight - vh;
+            var p = total > 0 ? (-rect.top / total) : 1;
+            if (p < 0) p = 0;
+            if (p > 1) p = 1;
+            stage.style.setProperty('--p', p.toFixed(4));
+
+            var center = rect.top + rect.height / 2 - vh / 2;
+            var d = Math.abs(center);
+            if (d < bestD) { bestD = d; best = stage; }
+        }
+
+        if (best && best.dataset.theme) {
+            document.body.dataset.theme = best.dataset.theme;
+        }
+
+        ticking = false;
+    }
+
+    function onScroll() {
+        if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(update);
+        }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+
+    /* ---------- 2. 复制地址 ---------- */
+    var ADDRESS = 'mc.asdfv.de5.net';
+
+    function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).catch(function () {
+                fallbackCopy(text);
+            });
+        }
+        fallbackCopy(text);
+        return Promise.resolve();
+    }
+
+    var btn = document.getElementById('copyAddress');
+    if (btn) {
+        var textEl = btn.querySelector('.copy-text');
+        var hintEl = btn.querySelector('.hint');
+        var original = textEl.textContent;
+        var timer = null;
+
+        btn.addEventListener('click', function () {
+            copyText(ADDRESS).then(function () {
+                btn.classList.add('copied');
+                textEl.textContent = '已复制 ✓';
+                hintEl.textContent = '地址已在剪贴板';
+
+                if (timer) clearTimeout(timer);
+                timer = setTimeout(function () {
+                    btn.classList.remove('copied');
+                    textEl.textContent = original;
+                    hintEl.textContent = '点击复制';
+                }, 1800);
+            });
+        });
+    }
+
+    var btn2 = document.getElementById('copy2');
+    if (btn2) {
+        btn2.addEventListener('click', function (e) {
+            e.preventDefault();
+            copyText(ADDRESS).then(function () {
+                var old = btn2.textContent;
+                btn2.textContent = '已复制 ✓';
+                setTimeout(function () { btn2.textContent = old; }, 1600);
+            });
+        });
+    }
+
+    var toTop = document.getElementById('toTop');
+    if (toTop) {
+        toTop.addEventListener('click', function (e) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+})();
+</script>
+
+</body>
+</html>
